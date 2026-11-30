@@ -28,7 +28,7 @@ async function run() {
       __build: true,
       __watch: process.env.WATCH,
       _mothershipUrl: 'http://localhost:7777/.netlify/functions',
-      // apiKey: 'TACO',
+      apiKey: process.env.MONGOOSE_STUDIO_API_KEY || null,
       openAIAPIKey: process.env.OPENAI_API_KEY,
       googleGeminiAPIKey: process.env.GEMINI_API_KEY,
       maxTimeMS: 1000
