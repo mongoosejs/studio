@@ -94,23 +94,34 @@
             </div>
           </div>
           <div class="min-w-0">
-            <span
-              v-for="role in getRolesForUser(user)"
-              :key="role"
-              class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
-              :class="roleClasses(role)">
-              <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80"></span>
-              {{roleLabel(role)}}
-            </span>
-            <div class="mt-1 hidden truncate text-xs text-content-tertiary sm:block">
-              {{getRolesForUser(user).map(roleDescription).join(', ')}}
+            <div v-for="role in getRolesForUser(user)" :key="role">
+              <span
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset"
+                :class="{
+                  'bg-rose-50 text-rose-800 ring-rose-600/20 dark:bg-rose-500/15 dark:text-rose-200 dark:ring-rose-400/30': role === 'owner',
+                  'bg-sky-50 text-sky-800 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-200 dark:ring-sky-400/30': role === 'admin',
+                  'bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-400/30': role === 'member',
+                  'bg-zinc-100 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-500/20 dark:text-zinc-200 dark:ring-zinc-400/30': role === 'readonly',
+                  'bg-violet-50 text-violet-800 ring-violet-600/20 dark:bg-violet-500/15 dark:text-violet-200 dark:ring-violet-400/30': role === 'dashboards'
+                }">
+                <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80"></span>
+                {{role}}
+              </span>
+              <!-- What each role can access: see routes.js and backend/authorize.js -->
+              <div class="mt-1 hidden truncate text-xs text-content-tertiary sm:block">
+                <template v-if="role === 'owner'">Full access, including billing</template>
+                <template v-else-if="role === 'admin'">Manage data and the team</template>
+                <template v-else-if="role === 'member'">Read and edit data, run scripts</template>
+                <template v-else-if="role === 'readonly'">Browse and query data</template>
+                <template v-else-if="role === 'dashboards'">View shared dashboards</template>
+              </div>
             </div>
           </div>
-          <div class="relative flex justify-end" v-click-outside="() => openMenuUserId === user._id && closeMenu()">
+          <div class="relative flex justify-end" v-click-outside="() => { if (openMenuUserId === user._id) openMenuUserId = null; }">
             <button
               v-if="!getRolesForUser(user).includes('owner')"
               type="button"
-              @click="toggleMenu(user)"
+              @click="openMenuUserId = openMenuUserId === user._id ? null : user._id"
               :aria-expanded="openMenuUserId === user._id"
               :aria-label="'Actions for ' + (user.name || user.githubUsername)"
               class="rounded-md p-1 text-content-tertiary hover:bg-muted hover:text-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -123,13 +134,13 @@
               class="absolute right-0 top-full z-50 mt-1 w-max min-w-[10rem] origin-top-right rounded-md bg-surface py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
               <button
                 type="button"
-                @click="closeMenu(); openEditModal(user)"
+                @click="openMenuUserId = null; openEditModal(user)"
                 class="block w-full px-4 py-2 text-left text-sm text-content-secondary hover:bg-muted">
                 Edit role
               </button>
               <button
                 type="button"
-                @click="closeMenu(); showRemoveModal = user"
+                @click="openMenuUserId = null; showRemoveModal = user"
                 class="block w-full whitespace-nowrap px-4 py-2 text-left text-sm text-valencia-500 hover:bg-muted">
                 Remove from workspace
               </button>
@@ -165,10 +176,16 @@
           <span
             v-for="role in invitation.roles"
             :key="role"
-            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
-            :class="roleClasses(role)">
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset"
+            :class="{
+              'bg-rose-50 text-rose-800 ring-rose-600/20 dark:bg-rose-500/15 dark:text-rose-200 dark:ring-rose-400/30': role === 'owner',
+              'bg-sky-50 text-sky-800 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-200 dark:ring-sky-400/30': role === 'admin',
+              'bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-400/30': role === 'member',
+              'bg-zinc-100 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-500/20 dark:text-zinc-200 dark:ring-zinc-400/30': role === 'readonly',
+              'bg-violet-50 text-violet-800 ring-violet-600/20 dark:bg-violet-500/15 dark:text-violet-200 dark:ring-violet-400/30': role === 'dashboards'
+            }">
             <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80"></span>
-            {{roleLabel(role)}}
+            {{role}}
           </span>
         </div>
         <div class="hidden justify-end sm:flex">

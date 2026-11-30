@@ -3,36 +3,6 @@
 const mothership = require('../mothership');
 const template = require('./team.html');
 
-// What each role can do, matching the access rules in routes.js and backend/authorize.js,
-// plus the Tailwind classes for its pill.
-const roleInfo = {
-  owner: {
-    label: 'Owner',
-    description: 'Full access, including billing',
-    classes: 'bg-rose-50 text-rose-800 ring-rose-600/20 dark:bg-rose-500/15 dark:text-rose-200 dark:ring-rose-400/30'
-  },
-  admin: {
-    label: 'Admin',
-    description: 'Manage data and the team',
-    classes: 'bg-sky-50 text-sky-800 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-200 dark:ring-sky-400/30'
-  },
-  member: {
-    label: 'Member',
-    description: 'Read and edit data, run scripts',
-    classes: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-400/30'
-  },
-  readonly: {
-    label: 'Read-only',
-    description: 'Browse and query data',
-    classes: 'bg-zinc-100 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-500/20 dark:text-zinc-200 dark:ring-zinc-400/30'
-  },
-  dashboards: {
-    label: 'Dashboards only',
-    description: 'View shared dashboards',
-    classes: 'bg-violet-50 text-violet-800 ring-violet-600/20 dark:bg-violet-500/15 dark:text-violet-200 dark:ring-violet-400/30'
-  }
-};
-
 module.exports = app => app.component('team', {
   template,
   data: () => ({
@@ -42,7 +12,6 @@ module.exports = app => app.component('team', {
     showNewInvitationModal: false,
     showRemoveModal: null,
     showEditModal: null,
-    // _id of the member whose actions menu is open
     openMenuUserId: null,
     status: 'loading'
   }),
@@ -62,21 +31,6 @@ module.exports = app => app.component('team', {
     }
   },
   methods: {
-    roleLabel(role) {
-      return roleInfo[role]?.label ?? role;
-    },
-    roleDescription(role) {
-      return roleInfo[role]?.description ?? '';
-    },
-    roleClasses(role) {
-      return roleInfo[role]?.classes ?? 'bg-muted text-content-secondary ring-edge';
-    },
-    toggleMenu(user) {
-      this.openMenuUserId = this.openMenuUserId === user._id ? null : user._id;
-    },
-    closeMenu() {
-      this.openMenuUserId = null;
-    },
     getRolesForUser(user) {
       return this.workspace.members.find(member => member.userId === user._id)?.roles ?? [];
     },
