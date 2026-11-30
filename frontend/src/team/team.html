@@ -56,7 +56,7 @@
       </async-button>
       <a
         v-else-if="workspace"
-        :href="paymentLink"
+        :href="'https://buy.stripe.com/3csaFg8XTdd0d6U7sy?client_reference_id=' + workspace._id"
         target="_blank"
         class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-text shadow-sm hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
         Subscribe with Stripe
@@ -117,7 +117,7 @@
               </div>
             </div>
           </div>
-          <div class="relative flex justify-end" v-click-outside="() => { if (openMenuUserId === user._id) openMenuUserId = null; }">
+          <div class="relative flex justify-end" :ref="el => actionsMenuRefs[user._id] = el">
             <button
               v-if="!getRolesForUser(user).includes('owner')"
               type="button"
@@ -208,7 +208,7 @@
 
   <modal v-if="showEditModal">
     <template v-slot:body>
-      <div class="modal-exit" @click="closeEditModal">&times;</div>
+      <div class="modal-exit" @click="showEditModal = null">&times;</div>
       <div class="p-1 space-y-4">
         <div class="text-lg font-bold">
           Edit Member
@@ -253,7 +253,7 @@
             <span class="text-sm font-semibold leading-6">Save</span>
           </async-button>
 
-          <span @click="closeEditModal" class="cursor-pointer flex w-full items-center justify-center gap-3 rounded-md bg-slate-500 hover:bg-slate-400 px-3 py-1.5 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+          <span @click="showEditModal = null" class="cursor-pointer flex w-full items-center justify-center gap-3 rounded-md bg-slate-500 hover:bg-slate-400 px-3 py-1.5 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
             <span class="text-sm font-semibold leading-6">Cancel</span>
           </span>
         </div>

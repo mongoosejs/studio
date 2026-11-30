@@ -46,10 +46,11 @@
   },
   "devDependencies": {
     "@masteringjs/eslint-config": "0.1.1",
+    "@nestjs/common": "^11.1.9",
     "axios": "1.2.2",
+    "cheerio": "1.2.0",
     "dedent": "^1.6.0",
     "eslint": "9.30.0",
-    "@nestjs/common": "^11.1.9",
     "express": "4.x",
     "mocha": "10.2.0",
     "mongodb-memory-server": "^11.0.1",

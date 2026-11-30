@@ -177,6 +177,18 @@ requireComponents.keys().forEach((filePath) => {
     components[directoryName] = requireComponents(filePath);
     if (typeof components[directoryName] === 'function') {
       components[directoryName](app);
+    } else if (typeof components[directoryName].setup === 'function') {
+      // Composition API components: run setup()'s initialize() on mount, returning its
+      // promise so errors reach errorCaptured, and its cleanup() before unmount.
+      app.component(directoryName, {
+        ...components[directoryName],
+        mounted() {
+          return this.initialize?.();
+        },
+        beforeUnmount() {
+          this.cleanup?.();
+        }
+      });
     } else {
       app.component(directoryName, components[directoryName]);
     }
