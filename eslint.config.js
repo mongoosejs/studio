@@ -14,6 +14,7 @@ module.exports = defineConfig([
       globals: {
         fetch: true,
         URL: true,
+        TextDecoder: true,
         setTimeout: true,
         process: true,
         console: true,

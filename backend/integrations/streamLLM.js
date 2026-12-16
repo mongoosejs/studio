@@ -1,75 +1,35 @@
 'use strict';
 
-const { createAnthropic } = require('@ai-sdk/anthropic');
-const { createGoogleGenerativeAI } = require('@ai-sdk/google');
-const { createOpenAI } = require('@ai-sdk/openai');
-const { streamText, stepCountIs } = require('ai');
+const executeToolCalls = require('./executeToolCalls');
+const getLLMProvider = require('./getLLMProvider');
 
+const maxSteps = 50;
+const defaultModels = {
+  OpenAI: 'gpt-4o-mini',
+  Anthropic: 'claude-haiku-4-5-20251001',
+  Gemini: 'gemini-3.1-pro-preview'
+};
+
+/**
+ * Stream a response from the LLM, executing any tool calls until the model is done.
+ * Yields strings for text, `{ toolCall }` when the model calls a tool, and `{ toolResult }` when the tool finishes.
+ */
 module.exports = async function* streamLLM(messages, system, options) {
-  let provider = null;
-  let model = null;
-  const providers = [];
+  const { integration, apiKey, model } = getLLMProvider(options, defaultModels);
+  const tools = options.tools;
 
-  if (options?.openAIAPIKey) {
-    providers.push({
-      name: 'OpenAI',
-      provider: createOpenAI({ apiKey: options.openAIAPIKey }),
-      model: options?.model ?? 'gpt-4o-mini'
-    });
-  }
-
-  if (options?.anthropicAPIKey) {
-    providers.push({
-      name: 'Anthropic',
-      provider: createAnthropic({ apiKey: options.anthropicAPIKey }),
-      model: options?.model ?? 'claude-haiku-4-5-20251001'
-    });
-  }
-
-  if (options?.googleGeminiAPIKey) {
-    providers.push({
-      name: 'Gemini',
-      provider: createGoogleGenerativeAI({ apiKey: options.googleGeminiAPIKey }),
-      model: options?.model ?? 'gemini-3.1-pro-preview'
-    });
-  }
-
-  if (providers.length > 1) {
-    throw new Error(`Cannot set multiple LLM API keys, found ${providers.map(p => p.name).join(', ')}`);
-  }
-
-  if (providers.length > 0) {
-    const selected = providers[0];
-    provider = selected.provider;
-    model = selected.model;
-  }
-
-  if (provider) {
-    let error = null;
-    const { fullStream } = streamText({
-      model: provider(model),
-      system,
-      messages,
-      tools: options?.tools,
-      stopWhen: options?.tools ? stepCountIs(50) : undefined,
-      onError(err) {
-        error = err.error;
-      }
-    });
-    for await (const chunk of fullStream) {
-      if (chunk.type === 'text-delta') {
-        yield chunk.text;
-      } else if (chunk.type === 'tool-call') {
-        yield { toolCall: { toolName: chunk.toolName, input: chunk.input } };
-      } else if (chunk.type === 'tool-result') {
-        yield { toolResult: { toolName: chunk.toolName, output: chunk.output } };
-      }
+  for (let step = 0; step < maxSteps; ++step) {
+    const result = yield* integration.streamMessage({ apiKey, model, system, messages, tools });
+    if (result.toolCalls.length === 0) {
+      return;
     }
-    if (error) {
-      throw error;
+    for (const { toolName, input } of result.toolCalls) {
+      yield { toolCall: { toolName, input } };
     }
-    return;
+    const toolResults = await executeToolCalls(tools, result.toolCalls);
+    for (const { toolName, output } of toolResults) {
+      yield { toolResult: { toolName, output } };
+    }
+    messages = [...messages, ...result.messages, ...integration.toToolResultMessages(toolResults)];
   }
-
-  throw new Error('No LLM API key configured. Set one of anthropicAPIKey, googleGeminiAPIKey, or openAIAPIKey.');
 };

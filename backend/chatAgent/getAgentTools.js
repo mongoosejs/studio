@@ -2,8 +2,6 @@
 
 const vm = require('vm');
 const ts = require('typescript');
-const { tool } = require('ai');
-const { jsonSchema } = require('@ai-sdk/provider-utils');
 const agentToolMetadata = require('./agentToolMetadata');
 const debugging = require('../../debugging');
 
@@ -12,15 +10,15 @@ module.exports = function getAgentTools(db) {
   const toolDescriptions = Object.fromEntries(agentToolMetadata.map(tool => [tool.name, tool.description]));
 
   return {
-    estimatedDocumentCount: tool({
+    estimatedDocumentCount: {
       description: toolDescriptions.estimatedDocumentCount + ' Takes a model name.',
-      inputSchema: jsonSchema({
+      inputSchema: {
         type: 'object',
         properties: {
           modelName: { type: 'string', description: 'The Mongoose model name' }
         },
         required: ['modelName']
-      }),
+      },
       execute: async({ modelName }) => {
         debugLog(`estimatedDocumentCount: modelName=${modelName}`);
         const Model = db.models[modelName];
@@ -30,10 +28,10 @@ module.exports = function getAgentTools(db) {
         const count = await Model.estimatedDocumentCount().maxTimeMS(5000);
         return { modelName, count };
       }
-    }),
-    find: tool({
+    },
+    find: {
       description: toolDescriptions.find,
-      inputSchema: jsonSchema({
+      inputSchema: {
         type: 'object',
         properties: {
           modelName: { type: 'string', description: 'The Mongoose model name' },
@@ -41,7 +39,7 @@ module.exports = function getAgentTools(db) {
           limit: { type: 'number', description: 'Maximum number of documents to return', default: 10 }
         },
         required: ['modelName']
-      }),
+      },
       execute: async({ modelName, filter = {}, limit = 10 }) => {
         debugLog(`find: modelName=${modelName}, filter=${JSON.stringify(filter)}, limit=${limit}`);
         const Model = db.models[modelName];
@@ -51,17 +49,17 @@ module.exports = function getAgentTools(db) {
         const docs = await Model.find(filter).limit(limit).maxTimeMS(5000);
         return { modelName, count: docs.length, docs };
       }
-    }),
-    findOne: tool({
+    },
+    findOne: {
       description: toolDescriptions.findOne,
-      inputSchema: jsonSchema({
+      inputSchema: {
         type: 'object',
         properties: {
           modelName: { type: 'string', description: 'The Mongoose model name' },
           filter: { type: 'object', description: 'MongoDB query filter', default: {} }
         },
         required: ['modelName']
-      }),
+      },
       execute: async({ modelName, filter = {} }) => {
         debugLog(`findOne: modelName=${modelName}, filter=${JSON.stringify(filter)}`);
         const Model = db.models[modelName];
@@ -71,16 +69,16 @@ module.exports = function getAgentTools(db) {
         const doc = await Model.findOne(filter).maxTimeMS(5000);
         return { modelName, doc };
       }
-    }),
-    typeCheck: tool({
+    },
+    typeCheck: {
       description: toolDescriptions.typeCheck + ' The script will run in a sandbox with globals: db (mongoose.Connection — access models via db.models.ModelName), mongoose, ObjectId (mongoose.Types.ObjectId), console, and MongooseStudioChartColors (string[]). Pass the raw script body (no imports, no wrapping function). Returns any TypeScript errors or JavaScript syntax errors found. Remember that you should write JavaScript, NOT TypeScript. This tool is just to check for obvious errors.',
-      inputSchema: jsonSchema({
+      inputSchema: {
         type: 'object',
         properties: {
           script: { type: 'string', description: 'The script to type-check' }
         },
         required: ['script']
-      }),
+      },
       execute: async({ script }) => {
         debugLog(`typeCheck: script=${script}`);
         const wrapped = wrapScriptForTypeCheck(script, modelNames);
@@ -124,7 +122,7 @@ module.exports = function getAgentTools(db) {
 
         return { ok: false, errors };
       }
-    })
+    }
   };
 };
 

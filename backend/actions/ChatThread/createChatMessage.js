@@ -107,13 +107,11 @@ module.exports = ({ db, studioConnection, options }) => async function createCha
     }),
     callLLM(llmMessages, system, llmOptions).then(res => {
       const content = res.text;
-      const toolCalls = (res.steps || []).flatMap(step =>
-        (step.toolCalls || []).map(tc => ({
-          toolName: tc.toolName,
-          input: tc.toolName === 'typeCheck' ? {} : tc.args,
-          status: 'done'
-        }))
-      );
+      const toolCalls = res.toolCalls.map(tc => ({
+        toolName: tc.toolName,
+        input: tc.toolName === 'typeCheck' ? {} : tc.input,
+        status: 'done'
+      }));
       return ChatMessage.create({
         chatThreadId,
         role: 'assistant',
