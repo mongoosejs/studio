@@ -3,8 +3,8 @@
 const assert = require('assert');
 const { actions, connection } = require('./setup.test');
 
-describe('Model.streamDocumentChanges()', function () {
-  it('streams a change event for a matching document', async function () {
+describe('Model.streamDocumentChanges()', function() {
+  it('streams a change event for a matching document', async function() {
     this.timeout(10000);
 
     const { Test } = connection.models;
@@ -17,7 +17,7 @@ describe('Model.streamDocumentChanges()', function () {
     });
 
     let event = null;
-    const nextEventPromise = (async () => {
+    const nextEventPromise = (async() => {
       for await (const event of stream) {
         if (event && event.type === 'change') {
           return event;

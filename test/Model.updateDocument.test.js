@@ -3,8 +3,8 @@
 const assert = require('assert');
 const { actions, connection } = require('./setup.test');
 
-describe('Model.updateDocument()', function () {
-  it('updates a document by specified id', async function () {
+describe('Model.updateDocument()', function() {
+  it('updates a document by specified id', async function() {
     const { Test } = connection.models;
     let docs = await Test.create([{ name: 'test 1' }, { name: 'test 2' }, { name: 'test 3' }]);
 

@@ -41,11 +41,10 @@
     "@mongoosejs/task": "0.5.x || 0.6.x"
   },
   "devDependencies": {
-    "@masteringjs/eslint-config": "0.1.1",
     "@nestjs/common": "^11.1.9",
     "cheerio": "1.2.0",
     "dedent": "^1.6.0",
-    "eslint": "9.30.0",
+    "eslint": "10.x",
     "express": "4.x",
     "mocha": "10.2.0",
     "mongodb-memory-server": "^11.0.1",
@@ -54,7 +53,7 @@
     "sinon": "^21.0.1"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . --cache",
     "seed": "node seed/index.js",
     "start": "node ./local.js",
     "tailwind": "tailwindcss -o ./frontend/public/tw.css",

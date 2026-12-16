@@ -10,7 +10,7 @@ const api = require('../../frontend/src/api');
 const dashboard = require('../../frontend/src/dashboard/dashboard');
 
 describe('dashboard component', function() {
-  afterEach(function () {
+  afterEach(function() {
     sinon.restore();
   });
 
@@ -37,7 +37,7 @@ describe('dashboard component', function() {
     assert.strictEqual(consoleError.calledOnce, true);
   });
 
-  it('handles missing dashboardResults in API response', async function () {
+  it('handles missing dashboardResults in API response', async function() {
     const dashboardId = '1'.repeat(24);
     sinon.stub(api.Dashboard, 'getDashboard').callsFake(() => Promise.resolve({
       dashboard: {

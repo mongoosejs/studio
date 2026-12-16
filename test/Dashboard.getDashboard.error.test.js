@@ -8,13 +8,13 @@ const dashboardResultSchema = require('../backend/db/dashboardResultSchema');
 const Dashboard = studioConnection.model('__Studio_Dashboard', dashboardSchema, 'studio__dashboards');
 const DashboardResult = studioConnection.model('__Studio_DashboardResult', dashboardResultSchema, 'studio__dashboardResults');
 
-describe('Dashboard.getDashboard() error handling', function () {
-  afterEach(async function () {
+describe('Dashboard.getDashboard() error handling', function() {
+  afterEach(async function() {
     await Dashboard.deleteMany();
     await DashboardResult.deleteMany();
   });
 
-  it('persists evaluation errors to studioConnection', async function () {
+  it('persists evaluation errors to studioConnection', async function() {
     const doc = await Dashboard.create({ title: 'Test', code: 'throw new Error("test error")' });
 
     const res = await actions.Dashboard.getDashboard({

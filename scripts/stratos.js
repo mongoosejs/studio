@@ -5,7 +5,7 @@
 const db = require('../../stratos-ai/backend/db'); // user dependent
 const express = require('express');
 const studio = require('../express');
-const dashboardSchema = require('../backend/db/dashboardSchema')
+const dashboardSchema = require('../backend/db/dashboardSchema');
 
 run().catch(err => {
   console.error(err);

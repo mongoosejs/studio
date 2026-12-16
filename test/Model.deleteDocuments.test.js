@@ -3,8 +3,8 @@
 const assert = require('assert');
 const { actions, connection } = require('./setup.test');
 
-describe('Model.deleteDocuments()', function () {
-  it('deletes documents by specified ids', async function () {
+describe('Model.deleteDocuments()', function() {
+  it('deletes documents by specified ids', async function() {
     const { Test } = connection.models;
     let docs = await Test.create([{ name: 'test 1' }, { name: 'test 2' }, { name: 'test 3' }]);
 

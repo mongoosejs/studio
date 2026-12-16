@@ -9,14 +9,14 @@ const dashboardResultSchema = require('../backend/db/dashboardResultSchema');
 const Dashboard = studioConnection.model('__Studio_Dashboard', dashboardSchema, 'studio__dashboards');
 const DashboardResult = studioConnection.model('__Studio_DashboardResult', dashboardResultSchema, 'studio__dashboardResults');
 
-describe('Dashboard.getDashboard() results', function () {
-  afterEach(async function () {
+describe('Dashboard.getDashboard() results', function() {
+  afterEach(async function() {
     sinon.restore();
     await Dashboard.deleteMany();
     await DashboardResult.deleteMany();
   });
 
-  it('persists successful evaluations on studioConnection', async function () {
+  it('persists successful evaluations on studioConnection', async function() {
     const dashboard = await Dashboard.create({
       title: 'Count',
       code: 'return { total: 42 };'
@@ -45,7 +45,7 @@ describe('Dashboard.getDashboard() results', function () {
     );
   });
 
-  it('returns persisted results from studioConnection', async function () {
+  it('returns persisted results from studioConnection', async function() {
     const dashboard = await Dashboard.create({
       title: 'Count',
       code: 'return { total: 42 };'
@@ -70,7 +70,7 @@ describe('Dashboard.getDashboard() results', function () {
     assert.deepStrictEqual(res.dashboardResults[0].result, { total: 7 });
   });
 
-  it('merges local and mothership results in parallel for backwards compatibility', async function () {
+  it('merges local and mothership results in parallel for backwards compatibility', async function() {
     const dashboard = await Dashboard.create({
       title: 'Count',
       code: 'return { total: 42 };'
@@ -87,7 +87,7 @@ describe('Dashboard.getDashboard() results', function () {
 
     const fetchStub = sinon.stub(global, 'fetch').resolves({
       status: 200,
-      json: async () => ({
+      json: async() => ({
         dashboardResults: [{
           _id: 'remote-result-1',
           status: 'completed',

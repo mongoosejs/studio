@@ -7,7 +7,7 @@ const dashboardSchema = require('../backend/db/dashboardSchema');
 const Dashboard = studioConnection.model('__Studio_Dashboard', dashboardSchema, 'studio__dashboards');
 
 describe('Dashboard.updateDashboard()', function() {
-  afterEach(async function () {
+  afterEach(async function() {
     await Dashboard.deleteMany();
   });
 

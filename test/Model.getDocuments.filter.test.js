@@ -50,7 +50,7 @@ describe('Model.getDocuments() searchText', function() {
 
     const res = await actions.Model.getDocuments({
       model: 'FilterTest',
-      searchText: "{ _id: ObjectId('0'.repeat(24)) }",
+      searchText: '{ _id: ObjectId(\'0\'.repeat(24)) }',
       roles: ['admin']
     });
 

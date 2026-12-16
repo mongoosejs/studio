@@ -36,7 +36,7 @@ before(async function() {
   await Test.deleteMany();
 });
 
-afterEach(async function () {
+afterEach(async function() {
   await Test.deleteMany();
 });
 
