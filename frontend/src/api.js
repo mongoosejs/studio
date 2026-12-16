@@ -1,36 +1,21 @@
 'use strict';
 
-const axios = require('axios');
+const createHTTPClient = require('./httpClient');
 
-const client = axios.create({
-  baseURL: window.MONGOOSE_STUDIO_CONFIG.baseURL
+const client = createHTTPClient(window.MONGOOSE_STUDIO_CONFIG.baseURL, err => {
+  const { config, response } = err;
+  if (typeof response.data === 'string') {
+    throw new Error(`Error in ${config.method} ${config.url}: ${response.data}`);
+  }
+  if (typeof response.data?.message === 'string') {
+    throw new Error(`Error in ${config.method} ${config.url}: ${response.data.message}`);
+  }
 });
 
 console.log('API baseURL:', window.MONGOOSE_STUDIO_CONFIG.baseURL);
 
 window.apiClient = client;
 exports.fetch = fetch;
-client.interceptors.request.use(req => {
-  const accessToken = window.localStorage.getItem('_mongooseStudioAccessToken') || null;
-  if (accessToken) {
-    req.headers.authorization = accessToken;
-  }
-
-  return req;
-});
-
-client.interceptors.response.use(
-  res => res,
-  err => {
-    if (typeof err?.response?.data === 'string') {
-      throw new Error(`Error in ${err.config?.method} ${err.config?.url}: ${err.response.data}`);
-    }
-    if (typeof err?.response?.data?.message === 'string') {
-      throw new Error(`Error in ${err.config?.method} ${err.config?.url}: ${err.response.data.message}`);
-    }
-    throw err;
-  }
-);
 
 async function* streamSSE(url, options = {}) {
   const fetch = exports.fetch;

@@ -1,22 +1,12 @@
 'use strict';
 
-const axios = require('axios');
-const client = axios.create({
-  baseURL: window.MONGOOSE_STUDIO_CONFIG.mothershipUrl
-});
+const createHTTPClient = require('./httpClient');
+
+const client = createHTTPClient(window.MONGOOSE_STUDIO_CONFIG.mothershipUrl);
 
 console.log('Mothership baseURL:', window.MONGOOSE_STUDIO_CONFIG.mothershipUrl);
 
 client.hasAPIKey = !!window.MONGOOSE_STUDIO_CONFIG.mothershipUrl;
-
-client.interceptors.request.use(req => {
-  const accessToken = window.localStorage.getItem('_mongooseStudioAccessToken') || null;
-  if (accessToken) {
-    req.headers.authorization = accessToken;
-  }
-
-  return req;
-});
 
 function sanitizedReturnUrl() {
   const url = new URL(window.location.href);
